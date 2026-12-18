@@ -1,0 +1,77 @@
+@model OturumlarViewModel
+@{
+    ViewData["Title"] = "Oturumlarım";
+    ViewData["Bolum"] = "Hesap";
+}
+
+<div class="sayfa-basligi">
+    <div>
+        <h2>Oturumlarım</h2>
+        <p>Hesabınıza giriş yapılmış cihazlar. Tanımadığınız bir oturum görürseniz kapatın.</p>
+    </div>
+    <form asp-action="TumOturumlariKapat" method="post"
+          data-onay="Bu cihaz dahil tüm oturumlarınız kapatılacak ve yeniden giriş yapmanız gerekecek. Devam edilsin mi?">
+        <button type="submit" class="btn btn-hafif text-danger"><i class="bi bi-power"></i> Tüm oturumları kapat</button>
+    </form>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="kart-baslik"><i class="bi bi-display"></i> Açık oturumlar</h3>
+                <span class="etiket etiket-notr sayi">@Model.Oturumlar.Count</span>
+            </div>
+
+            @if (!Model.Oturumlar.Any())
+            {
+                <div class="bos-durum">
+                    <span class="ikon-kutu ton-gri"><i class="bi bi-display"></i></span>
+                    <h3>Açık oturum yok</h3>
+                </div>
+            }
+
+            @foreach (var o in Model.Oturumlar)
+            {
+                var buCihaz = o.AileId == Model.MevcutAileId;
+                <div class="oturum @(buCihaz ? "bu-cihaz" : "")">
+                    <span class="ikon-kutu @(buCihaz ? "ton-yesil" : "ton-gri")"><i class="bi @CihazAdi.Ikon(o.CihazBilgisi)"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="ad">
+                            @CihazAdi.Coz(o.CihazBilgisi)
+                            @if (buCihaz)
+                            {
+                                <span class="etiket ton-yesil etiket-nokta ms-1">Bu cihaz</span>
+                            }
+                        </div>
+                        <div class="detay">
+                            <span><i class="bi bi-geo-alt"></i>@(o.OlusturanIp ?? "Bilinmeyen IP")</span>
+                            <span><i class="bi bi-arrow-repeat"></i>Son yenileme @ParaFormat.TarihUtc(o.OlusturmaTarihiUtc)</span>
+                            <span><i class="bi bi-hourglass-split"></i>Geçerlilik @ParaFormat.TarihUtc(o.BitisTarihiUtc)</span>
+                        </div>
+                    </div>
+                    @if (!buCihaz)
+                    {
+                        <form asp-action="OturumuKapat" asp-route-aileId="@o.AileId" method="post">
+                            <button type="submit" class="btn btn-sm btn-hafif">Kapat</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card ipucu-kart">
+            <div class="card-body">
+                <div class="kart-baslik mb-2"><i class="bi bi-info-circle"></i> Oturumlar nasıl çalışır?</div>
+                <ul>
+                    <li>Giriş yaptığınızda 15 dakikalık bir erişim token'ı ve 7 günlük bir yenileme token'ı oluşturulur.</li>
+                    <li>Erişim token'ı dolunca arka planda yenilenir; eski yenileme token'ı hemen iptal edilir.</li>
+                    <li>Kullanılmış bir token tekrar denenirse o oturum tamamen kapatılır.</li>
+                    <li>"Tüm oturumları kapat" verilmiş bütün token'ları anında geçersiz kılar.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

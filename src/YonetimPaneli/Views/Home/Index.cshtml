@@ -1,0 +1,174 @@
+@model DashboardViewModel
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Bolum"] = "Genel bakış";
+    var adminMi = User.IsInRole(Roller.Admin);
+    var ad = (User.Identity?.Name ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "";
+    var saat = ParaFormat.YerelSaat().Hour;
+    var selam = saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar";
+    var jsonAyar = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var sorunluStok = Model.StokDurumu.Kritik + Model.StokDurumu.Tukendi;
+    var stokOrani = Model.UrunSayisi == 0 ? 0 : (int)Math.Round(100.0 * Model.StokDurumu.Yeterli / Model.UrunSayisi);
+}
+
+<div class="sayfa-basligi">
+    <div>
+        <h2>@selam, @ad</h2>
+        <p>Envanterinizin bugünkü özeti burada.</p>
+    </div>
+    @if (adminMi)
+    {
+        <div class="d-flex gap-2">
+            <a asp-controller="Kategori" asp-action="Ekle" class="btn btn-hafif"><i class="bi bi-tag"></i> Kategori</a>
+            <a asp-controller="Urun" asp-action="Ekle" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Yeni ürün</a>
+        </div>
+    }
+</div>
+
+<!-- KPI kartları -->
+<div class="row g-3 mb-3">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi">
+            <div class="kpi-ust">
+                <span class="kpi-etiket">Stok Değeri</span>
+                <span class="ikon-kutu ton-mor"><i class="bi bi-wallet2"></i></span>
+            </div>
+            <div class="kpi-deger sayi">@ParaFormat.TL(Model.ToplamStokDegeri)</div>
+            <div class="kpi-not">Ortalama ürün fiyatı @ParaFormat.TL(Model.OrtalamaFiyat)</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi">
+            <div class="kpi-ust">
+                <span class="kpi-etiket">Toplam Ürün</span>
+                <span class="ikon-kutu ton-mavi"><i class="bi bi-box-seam"></i></span>
+            </div>
+            <div class="kpi-deger sayi">@Model.UrunSayisi</div>
+            <div class="kpi-not">@Model.KategoriSayisi kategoride</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi">
+            <div class="kpi-ust">
+                <span class="kpi-etiket">Dikkat Gereken Stok</span>
+                <span class="ikon-kutu @(sorunluStok > 0 ? "ton-turuncu" : "ton-yesil")"><i class="bi bi-exclamation-triangle"></i></span>
+            </div>
+            <div class="kpi-deger sayi">@sorunluStok</div>
+            <div class="kpi-not">@Model.StokDurumu.Kritik kritik · @Model.StokDurumu.Tukendi tükendi</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi">
+            <div class="kpi-ust">
+                <span class="kpi-etiket">Kullanıcılar</span>
+                <span class="ikon-kutu ton-yesil"><i class="bi bi-people"></i></span>
+            </div>
+            <div class="kpi-deger sayi">@Model.KullaniciSayisi</div>
+            <div class="kpi-not"><span class="etiket ton-yesil etiket-nokta">@Model.AktifOturumSayisi açık oturum</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- Grafikler -->
+<div class="row g-3 mb-3">
+    <div class="col-xl-8">
+        <div class="card h-100">
+            <div class="card-header">
+                <div>
+                    <h3 class="kart-baslik">Kategorilere göre stok değeri</h3>
+                    <p class="kart-alt-baslik">Fiyat × stok adedi</p>
+                </div>
+                <a asp-controller="Urun" asp-action="Index" class="btn btn-sm btn-hafif">Ürünler <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="card-body">
+                <div class="grafik-alani">
+                    <canvas id="kategoriGrafigi" role="img" aria-label="Kategorilere göre stok değeri grafiği"
+                            data-grafik="@JsonSerializer.Serialize(Model.Kategoriler, jsonAyar)"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <div>
+                    <h3 class="kart-baslik">Stok durumu</h3>
+                    <p class="kart-alt-baslik">Yeterli stok oranı: %@stokOrani</p>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="grafik-alani-kucuk">
+                    <canvas id="stokGrafigi" role="img" aria-label="Stok durumu dağılımı"
+                            data-grafik="@JsonSerializer.Serialize(Model.StokDurumu, jsonAyar)"></canvas>
+                </div>
+                <ul class="lejant">
+                    <li><span class="nokta nokta-yesil"></span> Yeterli (5+)<span class="deger sayi">@Model.StokDurumu.Yeterli</span></li>
+                    <li><span class="nokta nokta-turuncu"></span> Kritik (1–4)<span class="deger sayi">@Model.StokDurumu.Kritik</span></li>
+                    <li><span class="nokta nokta-kirmizi"></span> Tükendi<span class="deger sayi">@Model.StokDurumu.Tukendi</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Listeler -->
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h3 class="kart-baslik"><i class="bi bi-exclamation-triangle text-warning"></i> Stoğu azalan ürünler</h3>
+                <a asp-controller="Urun" asp-action="Index" asp-route-stok="kritik" class="small">Tümü</a>
+            </div>
+            @if (!Model.DusukStokluUrunler.Any())
+            {
+                <div class="bos-durum">
+                    <span class="ikon-kutu ton-yesil"><i class="bi bi-check2-circle"></i></span>
+                    <h3>Her şey yolunda</h3>
+                    <p class="mb-0">Stoğu azalan ürün yok.</p>
+                </div>
+            }
+            else
+            {
+                foreach (var u in Model.DusukStokluUrunler)
+                {
+                    <div class="liste-satir">
+                        <span class="urun-ikon @Gorunum.StokEtiketSinifi(u.Stok)"><i class="bi @Gorunum.KategoriIkonu(u.Kategori?.Ad)"></i></span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="ad text-truncate">@u.Ad</div>
+                            <div class="alt">@u.Kategori?.Ad</div>
+                        </div>
+                        <div class="stok">
+                            <span class="stok-cubuk"><span class="stok-dolgu @Gorunum.StokDolguSinifi(u.Stok) @Gorunum.StokYuzdeSinifi(u.Stok)"></span></span>
+                            <span class="etiket @Gorunum.StokEtiketSinifi(u.Stok) sayi">@u.Stok adet</span>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h3 class="kart-baslik"><i class="bi bi-clock-history text-primary"></i> Son eklenen ürünler</h3>
+                <a asp-controller="Urun" asp-action="Index" asp-route-sirala="tarih_desc" class="small">Tümü</a>
+            </div>
+            @foreach (var u in Model.SonEklenenUrunler)
+            {
+                <div class="liste-satir">
+                    <span class="urun-ikon ton-mor"><i class="bi @Gorunum.KategoriIkonu(u.Kategori?.Ad)"></i></span>
+                    <div class="flex-grow-1 min-w-0">
+                        <div class="ad text-truncate">@u.Ad</div>
+                        <div class="alt">@ParaFormat.Tarih(u.EklenmeTarihi)</div>
+                    </div>
+                    <div class="fw-semibold sayi">@ParaFormat.TL(u.Fiyat)</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/chartjs/chart.umd.min.js"></script>
+    <script src="~/js/grafikler.js" asp-append-version="true"></script>
+}

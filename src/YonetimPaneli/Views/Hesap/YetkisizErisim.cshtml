@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Yetkisiz Erişim";
+}
+
+<div class="card">
+    <div class="card-body durum-icerik mx-auto py-5">
+        <span class="ikon-kutu ton-kirmizi durum-ikon"><i class="bi bi-slash-circle"></i></span>
+        <div class="durum-kod">403</div>
+        <h1>Bu sayfaya erişim yetkiniz yok</h1>
+        <p>Bu işlem yalnızca <strong>Admin</strong> rolündeki kullanıcılar tarafından yapılabilir. Yetkiye ihtiyacınız varsa sistem yöneticinizle iletişime geçin.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary"><i class="bi bi-house"></i> Panele dön</a>
+    </div>
+</div>

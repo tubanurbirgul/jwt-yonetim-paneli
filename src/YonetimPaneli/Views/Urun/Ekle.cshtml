@@ -1,0 +1,11 @@
+@model Urun
+@{
+    ViewData["Title"] = "Yeni Ürün";
+    ViewData["Bolum"] = "Ürünler";
+}
+
+<partial name="_UrunSayfasi" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

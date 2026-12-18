@@ -1,0 +1,132 @@
+@model UrunListeViewModel
+@{
+    ViewData["Title"] = "Ürünler";
+    ViewData["Bolum"] = "Envanter";
+    var adminMi = User.IsInRole(Roller.Admin);
+    var f = Model.Filtre;
+}
+
+<div class="sayfa-basligi">
+    <div>
+        <h2>Ürünler</h2>
+        <p>Toplam <strong class="sayi">@Model.ToplamKayit</strong> ürün @(Model.FiltreVar ? "filtreyle eşleşti" : "listeleniyor").</p>
+    </div>
+    @if (adminMi)
+    {
+        <a asp-action="Ekle" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Yeni ürün</a>
+    }
+</div>
+
+<div class="card">
+    <form method="get" asp-action="Index" class="arac-cubugu" data-otomatik-gonder role="search">
+        <div class="ikonlu-alan arama">
+            <i class="bi bi-search"></i>
+            <input type="search" name="arama" value="@f.Arama" class="form-control" placeholder="Ürün ara…  ( / )"
+                   aria-label="Ürün ara" data-kisayol-arama />
+        </div>
+        <select name="kategoriId" asp-items="Model.Kategoriler" class="form-select" aria-label="Kategori">
+            <option value="">Tüm kategoriler</option>
+        </select>
+        <select name="stok" asp-items="Model.StokSecenekleri" class="form-select" aria-label="Stok durumu">
+            <option value="">Tüm stoklar</option>
+        </select>
+        @if (!string.IsNullOrEmpty(f.Sirala))
+        {
+            <input type="hidden" name="sirala" value="@f.Sirala" />
+        }
+        <button type="submit" class="btn btn-hafif"><i class="bi bi-funnel"></i> Filtrele</button>
+        @if (Model.FiltreVar)
+        {
+            <a asp-action="Index" class="btn btn-link text-soluk text-decoration-none"><i class="bi bi-x-lg"></i> Temizle</a>
+        }
+    </form>
+
+    @if (!Model.Urunler.Any())
+    {
+        <div class="bos-durum">
+            <span class="ikon-kutu ton-mor"><i class="bi bi-search"></i></span>
+            <h3>Ürün bulunamadı</h3>
+            <p>@(Model.FiltreVar ? "Filtreleri değiştirmeyi ya da temizlemeyi deneyin." : "Henüz ürün eklenmemiş.")</p>
+            @if (Model.FiltreVar)
+            {
+                <a asp-action="Index" class="btn btn-hafif">Filtreleri temizle</a>
+            }
+            else if (adminMi)
+            {
+                <a asp-action="Ekle" class="btn btn-primary"><i class="bi bi-plus-lg"></i> İlk ürünü ekle</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th><partial name="_SiralamaBasligi" model='new SiralamaBasligi(f, "ad", "Ürün")' /></th>
+                        <th>Kategori</th>
+                        <th class="text-end"><partial name="_SiralamaBasligi" model='new SiralamaBasligi(f, "fiyat", "Fiyat")' /></th>
+                        <th class="text-end"><partial name="_SiralamaBasligi" model='new SiralamaBasligi(f, "stok", "Stok")' /></th>
+                        <th class="d-none d-md-table-cell"><partial name="_SiralamaBasligi" model='new SiralamaBasligi(f, "tarih", "Eklenme")' /></th>
+                        @if (adminMi) { <th class="text-end"><span class="visually-hidden">İşlemler</span></th> }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.Urunler)
+                    {
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="urun-ikon ton-mor"><i class="bi @Gorunum.KategoriIkonu(u.Kategori?.Ad)"></i></span>
+                                    <div class="min-w-0">
+                                        <div class="urun-adi text-truncate">@u.Ad</div>
+                                        <div class="small text-soluk">#@u.Id</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><span class="etiket etiket-notr">@u.Kategori?.Ad</span></td>
+                            <td class="text-end fw-semibold sayi">@ParaFormat.TL(u.Fiyat)</td>
+                            <td>
+                                <div class="stok">
+                                    <span class="stok-cubuk d-none d-sm-block"><span class="stok-dolgu @Gorunum.StokDolguSinifi(u.Stok) @Gorunum.StokYuzdeSinifi(u.Stok)"></span></span>
+                                    <span class="etiket @Gorunum.StokEtiketSinifi(u.Stok) sayi" title="@Gorunum.StokMetni(u.Stok)">@u.Stok</span>
+                                </div>
+                            </td>
+                            <td class="d-none d-md-table-cell text-soluk small">@ParaFormat.Tarih(u.EklenmeTarihi)</td>
+                            @if (adminMi)
+                            {
+                                <td class="text-end text-nowrap">
+                                    <a asp-action="Duzenle" asp-route-id="@u.Id" class="btn btn-sm btn-hafif btn-ikon" title="Düzenle" aria-label="@u.Ad ürününü düzenle"><i class="bi bi-pencil"></i></a>
+                                    <a asp-action="Sil" asp-route-id="@u.Id" class="btn btn-sm btn-hafif btn-ikon text-danger" title="Sil" aria-label="@u.Ad ürününü sil"><i class="bi bi-trash3"></i></a>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="tablo-alt">
+            <span><span class="sayi">@Model.IlkKayit–@Model.SonKayit</span> / <span class="sayi">@Model.ToplamKayit</span> kayıt</span>
+            @if (Model.ToplamSayfa > 1)
+            {
+                <nav aria-label="Sayfalar">
+                    <ul class="pagination">
+                        <li class="page-item @(f.Sayfa <= 1 ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-all-route-data="@f.RotaDegerleri(sayfa: f.Sayfa - 1)" aria-label="Önceki"><i class="bi bi-chevron-left"></i></a>
+                        </li>
+                        @for (var s = 1; s <= Model.ToplamSayfa; s++)
+                        {
+                            <li class="page-item @(s == f.Sayfa ? "active" : "")">
+                                <a class="page-link sayi" asp-action="Index" asp-all-route-data="@f.RotaDegerleri(sayfa: s)">@s</a>
+                            </li>
+                        }
+                        <li class="page-item @(f.Sayfa >= Model.ToplamSayfa ? "disabled" : "")">
+                            <a class="page-link" asp-action="Index" asp-all-route-data="@f.RotaDegerleri(sayfa: f.Sayfa + 1)" aria-label="Sonraki"><i class="bi bi-chevron-right"></i></a>
+                        </li>
+                    </ul>
+                </nav>
+            }
+        </div>
+    }
+</div>

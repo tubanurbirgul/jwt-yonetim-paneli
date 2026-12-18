@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="tr" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>@ViewData["Title"] · Yönetim Paneli</title>
+    <script src="~/js/tema.js" asp-append-version="true"></script>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @{
+        var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+        var action = ViewContext.RouteData.Values["action"]?.ToString();
+        string Aktif(string ad, string? eylem = null) =>
+            controller == ad && (eylem is null || action == eylem) ? "active" : "";
+        var adminMi = User.IsInRole(Roller.Admin);
+        var adSoyad = User.Identity?.Name ?? "";
+        var eposta = User.FindFirst(Talepler.Eposta)?.Value;
+        var avatarRengi = Gorunum.AvatarRengi(User.KullaniciId() ?? 0);
+        var rolMetni = adminMi ? "Yönetici" : "Kullanıcı";
+    }
+
+    <div class="kabuk">
+        <!-- Kenar menü: büyük ekranda sabit, küçük ekranda açılır panel -->
+        <aside class="kenar">
+            <div class="offcanvas-lg offcanvas-start kenar-ic" tabindex="-1" id="kenarMenu" aria-labelledby="kenarMenuBaslik">
+                <div class="offcanvas-body">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <a asp-controller="Home" asp-action="Index" class="kenar-logo" id="kenarMenuBaslik">
+                            <span class="logo-isaret"><i class="bi bi-shield-lock-fill"></i></span>
+                            <span class="logo-yazi"><strong>Yönetim Paneli</strong><small>JWT · ASP.NET Core</small></span>
+                        </a>
+                        <button type="button" class="btn-close d-lg-none me-3" data-bs-dismiss="offcanvas" data-bs-target="#kenarMenu" aria-label="Menüyü kapat"></button>
+                    </div>
+
+                    <nav class="kenar-nav" aria-label="Ana menü">
+                        <div class="kenar-baslik">Genel</div>
+                        <a asp-controller="Home" asp-action="Index" class="kenar-link @Aktif("Home")"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+                        <a asp-controller="Urun" asp-action="Index" class="kenar-link @Aktif("Urun")"><i class="bi bi-box-seam"></i> Ürünler</a>
+
+                        @if (adminMi)
+                        {
+                            <div class="kenar-baslik">Yönetim</div>
+                            <a asp-controller="Kategori" asp-action="Index" class="kenar-link @Aktif("Kategori")"><i class="bi bi-tags"></i> Kategoriler</a>
+                            <a asp-controller="Kullanici" asp-action="Index" class="kenar-link @Aktif("Kullanici")"><i class="bi bi-people"></i> Kullanıcılar</a>
+                        }
+
+                        <div class="kenar-baslik">Hesap</div>
+                        <a asp-controller="Hesap" asp-action="Oturumlarim" class="kenar-link @Aktif("Hesap", "Oturumlarim")"><i class="bi bi-shield-check"></i> Oturumlarım</a>
+                    </nav>
+
+                    <div class="kenar-alt">
+                        <span class="avatar avatar-sm @avatarRengi">@Gorunum.BasHarfler(adSoyad)</span>
+                        <div class="min-w-0 flex-grow-1 text-truncate">
+                            <div class="kullanici-ad text-truncate">@adSoyad</div>
+                            <div class="kullanici-rol">@rolMetni</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <div class="ana">
+            <header class="ust-cubuk">
+                <button class="btn btn-hafif btn-ikon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#kenarMenu" aria-controls="kenarMenu" aria-label="Menüyü aç">
+                    <i class="bi bi-list"></i>
+                </button>
+
+                <div class="flex-grow-1 min-w-0">
+                    <div class="ust-yol d-none d-sm-block">
+                        Yönetim Paneli<i class="bi bi-chevron-right"></i>@(ViewData["Bolum"] ?? ViewData["Title"])
+                    </div>
+                    <h1 class="text-truncate">@ViewData["Title"]</h1>
+                </div>
+
+                <button type="button" class="btn btn-hafif btn-ikon" data-tema-degistir aria-label="Temayı değiştir" title="Açık / koyu tema">
+                    <i class="bi bi-moon-stars tema-ikon-acik"></i>
+                    <i class="bi bi-sun tema-ikon-koyu"></i>
+                </button>
+
+                <div class="dropdown">
+                    <button class="kullanici-dugmesi dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Hesap menüsü">
+                        <span class="avatar avatar-sm @avatarRengi">@Gorunum.BasHarfler(adSoyad)</span>
+                        <span class="d-none d-md-inline fw-semibold small">@adSoyad</span>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end">
+                        <div class="dropdown-header">
+                            <div class="fw-semibold">@adSoyad</div>
+                            <div class="small text-soluk">@eposta</div>
+                            <span class="etiket @(adminMi ? "ton-mor" : "ton-gri") mt-2">@rolMetni</span>
+                        </div>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" asp-controller="Hesap" asp-action="Oturumlarim"><i class="bi bi-shield-check"></i> Oturumlarım</a>
+                        <div class="dropdown-divider"></div>
+                        <form asp-controller="Hesap" asp-action="Cikis" method="post">
+                            <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Çıkış yap</button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <main class="icerik">
+                @RenderBody()
+            </main>
+
+            <footer class="alt-bilgi">
+                <span>© @DateTime.Now.Year JWT Yönetim Paneli</span>
+                <span><i class="bi bi-lock"></i> Oturumunuz kısa ömürlü JWT ve döndürülen yenileme token'ı ile korunuyor</span>
+            </footer>
+        </div>
+    </div>
+
+    <partial name="_Bildirimler" />
+
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

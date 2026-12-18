@@ -1,0 +1,34 @@
+@model Kategori
+@{
+    var duzenleme = Model.Id > 0;
+}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <form asp-action="@(duzenleme ? "Duzenle" : "Ekle")" method="post" class="card">
+            <div class="card-body p-4">
+                <div class="form-bolum-baslik">Kategori bilgileri</div>
+                <div class="form-bolum-aciklama">Kategori adı benzersiz olmalıdır.</div>
+                @if (duzenleme)
+                {
+                    <input type="hidden" asp-for="Id" />
+                }
+                <partial name="_KategoriForm" model="Model" />
+            </div>
+            <div class="form-alt">
+                <a asp-action="Index" class="btn btn-hafif">Vazgeç</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> @(duzenleme ? "Değişiklikleri kaydet" : "Kategoriyi ekle")</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <div class="card ipucu-kart">
+            <div class="card-body">
+                <div class="kart-baslik mb-2"><i class="bi bi-lightbulb"></i> Bilgi</div>
+                <ul>
+                    <li>Kategori adına göre panelde uygun bir ikon seçilir.</li>
+                    <li>İçinde ürün bulunan kategori silinemez.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

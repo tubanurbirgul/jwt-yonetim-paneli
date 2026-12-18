@@ -1,0 +1,15 @@
+@model Kategori
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Ad" class="form-label"></label>
+    <input asp-for="Ad" class="form-control" placeholder="ör. Elektronik" />
+    <span asp-validation-for="Ad" class="text-danger small"></span>
+</div>
+<div>
+    <label asp-for="Aciklama" class="form-label"></label>
+    <textarea asp-for="Aciklama" class="form-control" rows="3" placeholder="Bu kategoride hangi ürünler yer alır?"></textarea>
+    <span asp-validation-for="Aciklama" class="text-danger small"></span>
+    <div class="form-text">En fazla 250 karakter.</div>
+</div>

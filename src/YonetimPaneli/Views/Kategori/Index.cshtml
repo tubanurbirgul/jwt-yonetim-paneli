@@ -1,0 +1,64 @@
+@model List<KategoriSatiri>
+@{
+    ViewData["Title"] = "Kategoriler";
+    ViewData["Bolum"] = "Yönetim";
+}
+
+<div class="sayfa-basligi">
+    <div>
+        <h2>Kategoriler</h2>
+        <p><span class="sayi">@Model.Count</span> kategori · <span class="sayi">@Model.Sum(k => k.UrunSayisi)</span> ürün</p>
+    </div>
+    <a asp-action="Ekle" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Yeni kategori</a>
+</div>
+
+<div class="row g-3">
+    @foreach (var satir in Model)
+    {
+        var k = satir.Kategori;
+        <div class="col-md-6 col-xl-4">
+            <div class="card kategori-kart">
+                <div class="card-body">
+                    <div class="d-flex align-items-start gap-3">
+                        <span class="ikon-kutu ton-mor"><i class="bi @Gorunum.KategoriIkonu(k.Ad)"></i></span>
+                        <div class="flex-grow-1 min-w-0">
+                            <h3 class="text-truncate">@k.Ad</h3>
+                            <span class="etiket etiket-notr mt-1 sayi">@satir.UrunSayisi ürün</span>
+                        </div>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-hafif btn-ikon" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="@k.Ad işlemleri">
+                                <i class="bi bi-three-dots"></i>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a class="dropdown-item" asp-controller="Urun" asp-action="Index" asp-route-kategoriId="@k.Id"><i class="bi bi-box-seam"></i> Ürünleri gör</a>
+                                <a class="dropdown-item" asp-action="Duzenle" asp-route-id="@k.Id"><i class="bi bi-pencil"></i> Düzenle</a>
+                                <div class="dropdown-divider"></div>
+                                <a class="dropdown-item text-danger" asp-action="Sil" asp-route-id="@k.Id"><i class="bi bi-trash3"></i> Sil</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="aciklama">@(string.IsNullOrWhiteSpace(k.Aciklama) ? "Açıklama eklenmemiş." : k.Aciklama)</p>
+
+                    <div class="kategori-metrikler">
+                        <div>
+                            <small>Stok değeri</small>
+                            <strong class="sayi">@ParaFormat.TL(satir.StokDegeri)</strong>
+                        </div>
+                        <div>
+                            <small>Kritik stok</small>
+                            <strong class="sayi @(satir.KritikStok > 0 ? "text-warning" : "")">@satir.KritikStok ürün</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <div class="col-md-6 col-xl-4">
+        <a asp-action="Ekle" class="yeni-kart">
+            <i class="bi bi-plus-circle"></i>
+            <span class="fw-semibold">Yeni kategori ekle</span>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,113 @@
+@model GirisViewModel
+@using Microsoft.Extensions.Configuration
+@inject IConfiguration Ayarlar
+@{
+    ViewData["Title"] = "Giriş";
+    ViewData["GovdeSinifi"] = "giris-sayfasi";
+    Layout = "_SadeLayout";
+    var demo = Ayarlar.GetValue<bool>("Seed:DemoVerisi");
+}
+
+<div class="giris-izgara">
+    <!-- Sol: tanıtım paneli (büyük ekranlarda) -->
+    <section class="giris-vitrin" aria-hidden="true">
+        <div class="marka">
+            <span class="logo-isaret"><i class="bi bi-shield-lock-fill"></i></span>
+            Yönetim Paneli
+        </div>
+
+        <div>
+            <h2>Güvenli yönetim, <span class="vurgu">tek panelde.</span></h2>
+            <p class="lead">Ürün, kategori ve kullanıcılarınızı rol tabanlı yetkilendirme ile yönetin.</p>
+
+            <ul class="ozellikler">
+                <li>
+                    <span class="ikon-kutu"><i class="bi bi-arrow-repeat"></i></span>
+                    <div><strong>Kısa ömürlü JWT + refresh rotasyonu</strong><span>Çalınan token tespit edilir, oturum ailesi iptal edilir.</span></div>
+                </li>
+                <li>
+                    <span class="ikon-kutu"><i class="bi bi-person-lock"></i></span>
+                    <div><strong>Rol tabanlı yetki</strong><span>Admin ve kullanıcı rolleri, her uçta sunucu tarafında kontrol.</span></div>
+                </li>
+                <li>
+                    <span class="ikon-kutu"><i class="bi bi-laptop"></i></span>
+                    <div><strong>Oturum yönetimi</strong><span>Açık cihazlarınızı görün, tek tıkla kapatın.</span></div>
+                </li>
+            </ul>
+
+            <div class="token-onizleme">
+                <span class="t1">eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9</span>.<span class="t2">eyJzdWIiOiIxIiwicm9sZSI6IkFkbWluIiwic3N0YW1wIjoi4oCmIn0</span>.<span class="t3">kq3Vt0yJ9xHf2mZcR8p1aWbE6sLnQ4uT</span>
+            </div>
+        </div>
+
+        <div class="alt">ASP.NET Core · EF Core · JWT</div>
+    </section>
+
+    <!-- Sağ: giriş formu -->
+    <section class="giris-form-alani">
+        <button type="button" class="btn btn-hafif btn-ikon giris-ust-sag" data-tema-degistir aria-label="Temayı değiştir">
+            <i class="bi bi-moon-stars tema-ikon-acik"></i>
+            <i class="bi bi-sun tema-ikon-koyu"></i>
+        </button>
+
+        <div class="giris-form">
+            <span class="logo-isaret mb-4 d-lg-none"><i class="bi bi-shield-lock-fill"></i></span>
+            <h1>Tekrar hoş geldiniz</h1>
+            <p class="text-soluk mb-4">Devam etmek için hesabınıza giriş yapın.</p>
+
+            <form asp-action="Giris" asp-route-donusUrl="@(ViewData["DonusUrl"] as string)" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label"></label>
+                    <div class="ikonlu-alan">
+                        <i class="bi bi-envelope"></i>
+                        <input asp-for="Email" class="form-control" placeholder="ornek@sirket.com" autocomplete="username" autofocus />
+                    </div>
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <div class="ikonlu-alan sifre-alani">
+                        <i class="bi bi-key"></i>
+                        <input asp-for="Sifre" class="form-control" placeholder="••••••••" autocomplete="current-password" data-capslock="capslockUyari" />
+                        <button type="button" class="sifre-goster" data-sifre-goster="Sifre" aria-label="Şifreyi göster" aria-pressed="false">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+                    <div id="capslockUyari" class="capslock-uyari"><i class="bi bi-capslock"></i> Caps Lock açık</div>
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    Giriş yap <i class="bi bi-arrow-right"></i>
+                </button>
+
+                @if (demo)
+                {
+                    <div class="ayrac">Demo hesapları</div>
+                    <div class="demo-hesaplar">
+                        <button type="button" class="demo-hesap" data-demo-eposta="admin@panel.com" data-demo-sifre="Admin123!">
+                            <span class="avatar avatar-sm renk-4">A</span>
+                            <span><strong>Admin</strong><small>Tam yetki</small></span>
+                        </button>
+                        <button type="button" class="demo-hesap" data-demo-eposta="kullanici@panel.com" data-demo-sifre="Kullanici123!">
+                            <span class="avatar avatar-sm renk-2">K</span>
+                            <span><strong>Kullanıcı</strong><small>Sadece görüntüleme</small></span>
+                        </button>
+                    </div>
+                }
+            </form>
+
+            <p class="small text-soluk mt-4 mb-0">
+                <i class="bi bi-shield-check"></i>
+                Token'lar tarayıcıda yalnızca sunucunun okuyabildiği çerezlerde saklanır.
+            </p>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

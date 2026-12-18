@@ -1,0 +1,47 @@
+@model Kategori
+@{
+    ViewData["Title"] = "Kategori Sil";
+    ViewData["Bolum"] = "Kategoriler";
+    var urunVar = Model.Urunler.Any();
+}
+
+<div class="card tehlike-kart">
+    <div class="card-body p-4">
+        @if (urunVar)
+        {
+            <div class="d-flex gap-3 align-items-start">
+                <span class="ikon-kutu ton-turuncu"><i class="bi bi-exclamation-triangle"></i></span>
+                <div>
+                    <h2 class="h5 mb-1">"@Model.Ad" silinemez</h2>
+                    <p class="text-soluk mb-0">
+                        Bu kategoride <strong>@Model.Urunler.Count</strong> ürün var. Önce ürünleri başka bir kategoriye taşıyın veya silin.
+                    </p>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex gap-3 align-items-start">
+                <span class="ikon-kutu ton-kirmizi"><i class="bi bi-trash3"></i></span>
+                <div>
+                    <h2 class="h5 mb-1">"@Model.Ad" kategorisi silinsin mi?</h2>
+                    <p class="text-soluk mb-0">Bu işlem geri alınamaz.</p>
+                </div>
+            </div>
+        }
+    </div>
+    @if (urunVar)
+    {
+        <div class="form-alt">
+            <a asp-controller="Urun" asp-action="Index" asp-route-kategoriId="@Model.Id" class="btn btn-hafif">Ürünleri gör</a>
+            <a asp-action="Index" class="btn btn-primary">Geri dön</a>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="form-alt">
+            <a asp-action="Index" class="btn btn-hafif">Vazgeç</a>
+            <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> Evet, sil</button>
+        </form>
+    }
+</div>

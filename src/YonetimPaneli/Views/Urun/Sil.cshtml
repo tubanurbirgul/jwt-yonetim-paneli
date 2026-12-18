@@ -1,0 +1,27 @@
+@model Urun
+@{
+    ViewData["Title"] = "Ürün Sil";
+    ViewData["Bolum"] = "Ürünler";
+}
+
+<div class="card tehlike-kart">
+    <div class="card-body p-4">
+        <div class="d-flex gap-3 align-items-start mb-4">
+            <span class="ikon-kutu ton-kirmizi"><i class="bi bi-trash3"></i></span>
+            <div>
+                <h2 class="h5 mb-1">Bu ürün silinsin mi?</h2>
+                <p class="text-soluk mb-0">Bu işlem geri alınamaz.</p>
+            </div>
+        </div>
+        <dl class="ozet-liste">
+            <dt>Ürün</dt><dd>@Model.Ad</dd>
+            <dt>Kategori</dt><dd>@Model.Kategori?.Ad</dd>
+            <dt>Fiyat</dt><dd class="sayi">@ParaFormat.TL(Model.Fiyat)</dd>
+            <dt>Stok</dt><dd class="sayi">@Model.Stok adet</dd>
+        </dl>
+    </div>
+    <form asp-action="Sil" asp-route-id="@Model.Id" method="post" class="form-alt">
+        <a asp-action="Index" class="btn btn-hafif">Vazgeç</a>
+        <button type="submit" class="btn btn-danger"><i class="bi bi-trash3"></i> Evet, sil</button>
+    </form>
+</div>

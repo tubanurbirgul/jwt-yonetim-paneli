@@ -1,0 +1,62 @@
+# Visual Studio / VS Code (REST Client) ile API'yi denemek için.
+# Önce "giris" isteğini çalıştırın; diğer istekler dönen token'ı otomatik kullanır.
+
+@host = https://localhost:7150
+
+### Giriş (admin)
+# @name giris
+POST {{host}}/api/auth/giris
+Content-Type: application/json
+
+{
+  "email": "admin@panel.com",
+  "sifre": "Admin123!"
+}
+
+### Giriş yapan kullanıcının bilgileri
+GET {{host}}/api/auth/ben
+Authorization: Bearer {{giris.response.body.$.erisimTokeni}}
+
+### Ürünleri listele (sayfalı + arama)
+GET {{host}}/api/urunler?arama=klavye&sayfa=1&sayfaBoyutu=10
+Authorization: Bearer {{giris.response.body.$.erisimTokeni}}
+
+### Ürün ekle (sadece Admin)
+POST {{host}}/api/urunler
+Authorization: Bearer {{giris.response.body.$.erisimTokeni}}
+Content-Type: application/json
+
+{
+  "ad": "USB-C Hub",
+  "fiyat": 899.90,
+  "stok": 12,
+  "kategoriId": 1
+}
+
+### Token yenile (rotation: eski yenileme token'ı artık geçersizdir)
+# @name yenile
+POST {{host}}/api/auth/yenile
+Content-Type: application/json
+
+{
+  "yenilemeTokeni": "{{giris.response.body.$.yenilemeTokeni}}"
+}
+
+### Aynı yenileme token'ını TEKRAR kullan → 401 ve tüm oturum ailesi iptal edilir (10 sn sonra deneyin)
+POST {{host}}/api/auth/yenile
+Content-Type: application/json
+
+{
+  "yenilemeTokeni": "{{giris.response.body.$.yenilemeTokeni}}"
+}
+
+### Çıkış
+POST {{host}}/api/auth/cikis
+Content-Type: application/json
+
+{
+  "yenilemeTokeni": "{{yenile.response.body.$.yenilemeTokeni}}"
+}
+
+### Sağlık kontrolü
+GET {{host}}/saglik

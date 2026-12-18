@@ -1,0 +1,9 @@
+@model SiralamaBasligi
+@{
+    var aktif = Model.Filtre.SiraliMi(Model.Sutun);
+    var ikon = !aktif ? "bi-chevron-expand" : Model.Filtre.AzalanMi ? "bi-sort-down" : "bi-sort-up";
+}
+<a class="siralama-baglanti @(aktif ? "aktif" : "")" asp-action="Index"
+   asp-all-route-data="@Model.Filtre.RotaDegerleri(sayfa: 1, sirala: Model.Filtre.SiralamaIcin(Model.Sutun))">
+    @Model.Baslik <i class="bi @ikon"></i>
+</a>

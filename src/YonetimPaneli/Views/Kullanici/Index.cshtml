@@ -1,0 +1,93 @@
+@model List<KullaniciSatiri>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    ViewData["Bolum"] = "Yönetim";
+    var benimId = User.KullaniciId();
+    var adminSayisi = Model.Count(s => s.Kullanici.Rol == Roller.Admin);
+}
+
+<div class="sayfa-basligi">
+    <div>
+        <h2>Kullanıcılar</h2>
+        <p><span class="sayi">@Model.Count</span> kullanıcı · <span class="sayi">@adminSayisi</span> yönetici · <span class="sayi">@Model.Sum(s => s.AktifOturum)</span> açık oturum</p>
+    </div>
+    <a asp-action="Ekle" class="btn btn-primary"><i class="bi bi-person-plus"></i> Yeni kullanıcı</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Kullanıcı</th>
+                    <th>Rol</th>
+                    <th>Durum</th>
+                    <th class="text-center">Açık oturum</th>
+                    <th class="d-none d-md-table-cell">Kayıt tarihi</th>
+                    <th class="text-end"><span class="visually-hidden">İşlemler</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var satir in Model)
+                {
+                    var k = satir.Kullanici;
+                    var benMiyim = benimId == k.Id;
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="avatar @Gorunum.AvatarRengi(k.Id)">@Gorunum.BasHarfler(k.AdSoyad)</span>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold text-truncate">
+                                        @k.AdSoyad
+                                        @if (benMiyim) { <span class="etiket etiket-notr ms-1">Siz</span> }
+                                    </div>
+                                    <div class="small text-soluk text-truncate">@k.Email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="etiket @(k.Rol == Roller.Admin ? "ton-mor" : "ton-gri")">
+                                <i class="bi @(k.Rol == Roller.Admin ? "bi-shield-fill-check" : "bi-person")"></i>
+                                @(k.Rol == Roller.Admin ? "Yönetici" : "Kullanıcı")
+                            </span>
+                        </td>
+                        <td>
+                            @if (satir.Kilitli)
+                            {
+                                <span class="etiket ton-kirmizi etiket-nokta" title="Kilit bitişi: @ParaFormat.TarihUtc(k.KilitBitisTarihiUtc!.Value)">Kilitli</span>
+                            }
+                            else if (satir.AktifOturum > 0)
+                            {
+                                <span class="etiket ton-yesil etiket-nokta">Çevrim içi</span>
+                            }
+                            else
+                            {
+                                <span class="etiket etiket-notr etiket-nokta">Çevrim dışı</span>
+                            }
+                        </td>
+                        <td class="text-center sayi">@satir.AktifOturum</td>
+                        <td class="d-none d-md-table-cell text-soluk small">@ParaFormat.Tarih(k.KayitTarihi)</td>
+                        <td class="text-end text-nowrap">
+                            <form asp-action="OturumlariSonlandir" asp-route-id="@k.Id" method="post" class="d-inline"
+                                  data-onay="@k.AdSoyad kullanıcısının tüm cihazlardaki oturumları sonlandırılsın mı?">
+                                <button type="submit" class="btn btn-sm btn-hafif btn-ikon" title="Tüm oturumlarını sonlandır"
+                                        aria-label="@k.AdSoyad: tüm oturumları sonlandır" disabled="@(satir.AktifOturum == 0 && !benMiyim)">
+                                    <i class="bi bi-door-closed"></i>
+                                </button>
+                            </form>
+                            @if (!benMiyim)
+                            {
+                                <form asp-action="Sil" asp-route-id="@k.Id" method="post" class="d-inline"
+                                      data-onay="@k.AdSoyad kullanıcısı kalıcı olarak silinsin mi?">
+                                    <button type="submit" class="btn btn-sm btn-hafif btn-ikon text-danger" title="Sil" aria-label="@k.AdSoyad kullanıcısını sil">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

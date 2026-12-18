@@ -1,0 +1,91 @@
+@model KullaniciEkleViewModel
+@{
+    ViewData["Title"] = "Yeni Kullanıcı";
+    ViewData["Bolum"] = "Kullanıcılar";
+}
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <form asp-action="Ekle" method="post" class="card">
+            <div class="card-body p-4">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="form-bolum-baslik">Kişisel bilgiler</div>
+                <div class="form-bolum-aciklama">Kullanıcı bu e-posta adresiyle giriş yapacak.</div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="AdSoyad" class="form-label"></label>
+                        <input asp-for="AdSoyad" class="form-control" placeholder="Ad Soyad" />
+                        <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="ornek@sirket.com" autocomplete="off" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="form-bolum-baslik">Şifre</div>
+                <div class="form-bolum-aciklama">En az 6 karakter. Şifre veritabanında PBKDF2 ile hash'lenerek saklanır.</div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label asp-for="Sifre" class="form-label"></label>
+                        <div class="sifre-alani">
+                            <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                            <button type="button" class="sifre-goster" data-sifre-goster="Sifre" aria-label="Şifreyi göster" aria-pressed="false"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <span asp-validation-for="Sifre" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="SifreTekrar" class="form-label"></label>
+                        <input asp-for="SifreTekrar" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <div class="form-bolum-baslik">Rol</div>
+                <div class="form-bolum-aciklama">Kullanıcının panelde neleri yapabileceğini belirler.</div>
+
+                <div class="rol-secim" role="radiogroup" aria-label="Rol">
+                    <div>
+                        <input type="radio" id="rolKullanici" name="Rol" value="@Roller.Kullanici" checked="@(Model.Rol != Roller.Admin)" />
+                        <label for="rolKullanici">
+                            <span class="ikon-kutu ton-gri"><i class="bi bi-person"></i></span>
+                            <span><strong>Kullanıcı</strong><small>Dashboard ve ürün listesini görüntüler.</small></span>
+                        </label>
+                    </div>
+                    <div>
+                        <input type="radio" id="rolAdmin" name="Rol" value="@Roller.Admin" checked="@(Model.Rol == Roller.Admin)" />
+                        <label for="rolAdmin">
+                            <span class="ikon-kutu ton-mor"><i class="bi bi-shield-check"></i></span>
+                            <span><strong>Yönetici</strong><small>Ürün, kategori ve kullanıcıları yönetir.</small></span>
+                        </label>
+                    </div>
+                </div>
+                <span asp-validation-for="Rol" class="text-danger small"></span>
+            </div>
+            <div class="form-alt">
+                <a asp-action="Index" class="btn btn-hafif">Vazgeç</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-person-check"></i> Kullanıcıyı oluştur</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <div class="card ipucu-kart">
+            <div class="card-body">
+                <div class="kart-baslik mb-2"><i class="bi bi-shield-lock"></i> Güvenlik</div>
+                <ul>
+                    <li>5 hatalı şifre denemesinde hesap 15 dakika kilitlenir.</li>
+                    <li>Bir hesabın ele geçirildiğinden şüphelenirseniz listeden tüm oturumlarını tek tıkla sonlandırabilirsiniz.</li>
+                    <li>Sistemde en az bir yönetici kalmak zorundadır.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

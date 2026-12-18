@@ -1,0 +1,36 @@
+@* Ekle ve Düzenle sayfalarının ortak iskeleti *@
+@model Urun
+@{
+    var duzenleme = Model.Id > 0;
+}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <form asp-action="@(duzenleme ? "Duzenle" : "Ekle")" method="post" class="card">
+            <div class="card-body p-4">
+                <div class="form-bolum-baslik">Ürün bilgileri</div>
+                <div class="form-bolum-aciklama">Yıldızlı alanlar zorunludur; fiyat ondalık ayırıcı olarak nokta kullanır.</div>
+                @if (duzenleme)
+                {
+                    <input type="hidden" asp-for="Id" />
+                }
+                <partial name="_UrunForm" model="Model" />
+            </div>
+            <div class="form-alt">
+                <a asp-action="Index" class="btn btn-hafif">Vazgeç</a>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check2"></i> @(duzenleme ? "Değişiklikleri kaydet" : "Ürünü ekle")</button>
+            </div>
+        </form>
+    </div>
+    <div class="col-lg-4">
+        <div class="card ipucu-kart">
+            <div class="card-body">
+                <div class="kart-baslik mb-2"><i class="bi bi-lightbulb"></i> İpuçları</div>
+                <ul>
+                    <li>Ürün adı en fazla 100 karakter olabilir.</li>
+                    <li>Stok @Gorunum.KritikStokSiniri adedin altına düşünce Dashboard'da uyarı olarak görünür.</li>
+                    <li>İçinde ürün olan kategori silinemez; önce ürünleri taşıyın.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

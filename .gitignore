@@ -1,0 +1,28 @@
+# Derleme çıktıları
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+publish/
+TestResults/
+coverage/
+*.trx
+
+# Visual Studio / Rider / VS Code
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+.vscode/*
+!.vscode/extensions.json
+
+# Yerel veritabanları ve gizli bilgiler
+*.db
+*.db-shm
+*.db-wal
+.env
+appsettings.*.local.json
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db

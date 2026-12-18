@@ -1,0 +1,23 @@
+@* TempData["Basari"] / TempData["Hata"] mesajlarını sağ üstte bildirim olarak gösterir (site.js açar) *@
+<div class="toast-container position-fixed top-0 end-0 p-3">
+    @if (TempData["Basari"] is string basari)
+    {
+        <div class="toast" role="status" aria-live="polite" aria-atomic="true">
+            <div class="toast-body">
+                <span class="ikon-kutu ton-yesil"><i class="bi bi-check-lg"></i></span>
+                <div class="flex-grow-1 pt-1">@basari</div>
+                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="toast" aria-label="Kapat"></button>
+            </div>
+        </div>
+    }
+    @if (TempData["Hata"] is string hata)
+    {
+        <div class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-body">
+                <span class="ikon-kutu ton-kirmizi"><i class="bi bi-exclamation-triangle"></i></span>
+                <div class="flex-grow-1 pt-1">@hata</div>
+                <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="toast" aria-label="Kapat"></button>
+            </div>
+        </div>
+    }
+</div>

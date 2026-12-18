@@ -1,0 +1,7 @@
+<Project>
+  <!-- Tüm projeler için ortak derleme ayarları -->
+  <PropertyGroup>
+    <!-- Uyarılar hata sayılır: yeni uyarı (ör. güvenlik açığı olan paket) CI'ı kırar -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
